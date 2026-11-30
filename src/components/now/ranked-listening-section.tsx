@@ -9,6 +9,23 @@ const PAGE_SIZE = 10;
 const arrowClassName =
   "grid size-11 place-items-center rounded-md text-foreground/70 enabled:cursor-pointer enabled:hover:bg-foreground/5 enabled:hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground disabled:text-foreground/25";
 
+function PageChevron({ direction }: { direction: "left" | "right" }) {
+  return (
+    <svg
+      aria-hidden="true"
+      className="size-4"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.75"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d={direction === "left" ? "m15 6-6 6 6 6" : "m9 6 6 6-6 6"} />
+    </svg>
+  );
+}
+
 export function RankedListeningSection({
   title,
   entries,
@@ -37,9 +54,9 @@ export function RankedListeningSection({
               disabled={currentPage === 0}
               onClick={() => setPage(currentPage - 1)}
             >
-              <span aria-hidden="true">←</span>
+              <PageChevron direction="left" />
             </button>
-            <span role="status" className="whitespace-nowrap text-sm tabular-nums text-foreground/60">
+            <span role="status" className="whitespace-nowrap font-sans text-xs tabular-nums text-foreground/60">
               <span className="sr-only">{title}, page </span>
               {currentPage + 1} / {pageCount}
             </span>
@@ -51,7 +68,7 @@ export function RankedListeningSection({
               disabled={currentPage >= pageCount - 1}
               onClick={() => setPage(currentPage + 1)}
             >
-              <span aria-hidden="true">→</span>
+              <PageChevron direction="right" />
             </button>
           </nav>
         )}
@@ -67,7 +84,7 @@ export function RankedListeningSection({
                 rel="noopener noreferrer"
                 className="flex items-center gap-3 group py-1"
               >
-                <span className="text-sm text-foreground/40 w-6 shrink-0 text-right font-mono">
+                <span className="text-sm text-foreground/40 w-6 shrink-0 text-right font-sans tabular-nums">
                   {start + i + 1}
                 </span>
                 <div aria-hidden="true" className="relative h-10 w-10 flex-shrink-0 rounded overflow-hidden bg-foreground/5">
