@@ -1,0 +1,96 @@
+"use client";
+
+import { useId, useState } from "react";
+import { MusicArtwork } from "@/components/now/music-artwork";
+import type { AggregatedArtist, AggregatedTrack } from "@/types/lastfm";
+
+const PAGE_SIZE = 10;
+
+const arrowClassName =
+  "grid size-11 place-items-center rounded-md text-foreground/70 enabled:cursor-pointer enabled:hover:bg-foreground/5 enabled:hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground disabled:text-foreground/25";
+
+export function RankedListeningSection({
+  title,
+  entries,
+}: {
+  title: "Top Artists" | "Top Tracks";
+  entries: (AggregatedArtist | AggregatedTrack)[];
+}) {
+  const headingId = useId();
+  const listId = useId();
+  const [page, setPage] = useState(0);
+  const pageCount = Math.ceil(entries.length / PAGE_SIZE);
+  const currentPage = Math.min(page, Math.max(0, pageCount - 1));
+  const start = currentPage * PAGE_SIZE;
+
+  return (
+    <section aria-labelledby={headingId} className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-x-2">
+        <h2 id={headingId} className="text-lg font-semibold">{title}</h2>
+        {pageCount > 1 && (
+          <nav aria-label={`${title} pagination`} className="flex items-center gap-1">
+            <button
+              type="button"
+              aria-label={`Previous page of ${title.toLowerCase()}`}
+              aria-controls={listId}
+              className={arrowClassName}
+              disabled={currentPage === 0}
+              onClick={() => setPage(currentPage - 1)}
+            >
+              <span aria-hidden="true">←</span>
+            </button>
+            <span role="status" className="whitespace-nowrap text-sm tabular-nums text-foreground/60">
+              <span className="sr-only">{title}, page </span>
+              {currentPage + 1} / {pageCount}
+            </span>
+            <button
+              type="button"
+              aria-label={`Next page of ${title.toLowerCase()}`}
+              aria-controls={listId}
+              className={arrowClassName}
+              disabled={currentPage >= pageCount - 1}
+              onClick={() => setPage(currentPage + 1)}
+            >
+              <span aria-hidden="true">→</span>
+            </button>
+          </nav>
+        )}
+      </div>
+
+      {entries.length > 0 ? (
+        <ol id={listId} start={start + 1} role="list" className="space-y-2">
+          {entries.slice(start, start + PAGE_SIZE).map((entry, i) => (
+            <li key={start + i}>
+              <a
+                href={entry.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-3 group py-1"
+              >
+                <span className="text-sm text-foreground/40 w-6 shrink-0 text-right font-mono">
+                  {start + i + 1}
+                </span>
+                <div aria-hidden="true" className="relative h-10 w-10 flex-shrink-0 rounded overflow-hidden bg-foreground/5">
+                  <MusicArtwork src={entry.image} alt="" sizes="40px" />
+                </div>
+                <div className="flex-1 min-w-0">
+                  <p className="text-sm font-medium truncate group-hover:underline">
+                    {entry.name}
+                  </p>
+                  {"artist" in entry && (
+                    <p className="text-xs text-foreground/50 truncate">{entry.artist}</p>
+                  )}
+                </div>
+                <span className="text-xs text-foreground/40 flex-shrink-0">
+                  {entry.playcount} plays
+                </span>
+              </a>
+            </li>
+          ))}
+        </ol>
+      ) : (
+        <p className="text-sm text-foreground/50">No listening activity this month yet.</p>
+      )}
+    </section>
+  );
+}
