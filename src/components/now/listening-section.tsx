@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import { MusicArtwork } from "./music-artwork";
-import { SpotifyAttribution } from "./spotify-attribution";
 import type { ListeningSnapshot, ListeningTrack } from "@/types/listening";
 import { timeAgo } from "@/lib/utils";
 
@@ -52,10 +51,11 @@ export function ListeningSection({ initialTracks }: { initialTracks: ListeningTr
   return (
     <section className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-3">
-          <h2 className="text-xl font-semibold">Listening</h2>
-          <SpotifyAttribution />
-        </div>
+        <h2 className="text-xl font-semibold">
+          <a href="https://www.last.fm/user/reselling" target="_blank" rel="noopener noreferrer" className="hover:underline">
+            Listening
+          </a>
+        </h2>
         <a href="/now/listening" className="text-sm text-foreground/50 hover:text-foreground">See more →</a>
       </div>
       {tracks?.length ? (
@@ -66,7 +66,7 @@ export function ListeningSection({ initialTracks }: { initialTracks: ListeningTr
               href={track.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center gap-3 group"
+              className="group flex items-center gap-3"
             >
               <div aria-hidden="true" className="relative h-12 w-12 shrink-0 rounded overflow-hidden bg-foreground/5 sm:rounded-lg">
                 <MusicArtwork src={track.image} alt="" sizes="48px" />

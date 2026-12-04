@@ -31,12 +31,12 @@ export function RankedListeningSection({
   entries,
 }: {
   title: "Top Artists" | "Top Tracks";
-  entries: ListeningEntry[] | null;
+  entries: ListeningEntry[];
 }) {
   const headingId = useId();
   const listId = useId();
   const [page, setPage] = useState(0);
-  const pageCount = Math.ceil((entries?.length ?? 0) / PAGE_SIZE);
+  const pageCount = Math.ceil(entries.length / PAGE_SIZE);
   const currentPage = Math.min(page, Math.max(0, pageCount - 1));
   const start = currentPage * PAGE_SIZE;
 
@@ -74,9 +74,7 @@ export function RankedListeningSection({
         )}
       </div>
 
-      {entries === null ? (
-        <p className="text-sm text-foreground/50">Spotify rankings are temporarily unavailable.</p>
-      ) : entries.length > 0 ? (
+      {entries.length > 0 ? (
         <ol id={listId} start={start + 1} role="list" className="space-y-2">
           {entries.slice(start, start + PAGE_SIZE).map((entry, i) => (
             <li key={entry.id}>
@@ -100,6 +98,11 @@ export function RankedListeningSection({
                     <p className="text-xs text-foreground/50 truncate" title={entry.artist}>{entry.artist}</p>
                   )}
                 </div>
+                {entry.playcount !== undefined && (
+                  <span className="shrink-0 text-xs text-foreground/40">
+                    {entry.playcount} {entry.playcount === 1 ? "play" : "plays"}
+                  </span>
+                )}
               </a>
             </li>
           ))}

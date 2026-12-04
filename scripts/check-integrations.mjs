@@ -7,6 +7,13 @@ if (existsSync(".env.local")) loadEnvFile(".env.local");
 const env = process.env;
 const checks = [
   {
+    name: "ListenBrainz history",
+    required: [],
+    url: () => `https://api.listenbrainz.org/1/user/${encodeURIComponent(env.LISTENBRAINZ_USERNAME || "reseller")}/listens?count=1`,
+    validate: data => Array.isArray(data.payload?.listens),
+    help: "Check LISTENBRAINZ_USERNAME and the public profile.",
+  },
+  {
     name: "Trakt",
     required: ["TRAKT_CLIENT_ID", "TRAKT_USERNAME"],
     url: () => `https://api.trakt.tv/users/${encodeURIComponent(env.TRAKT_USERNAME)}/history?limit=1`,
@@ -51,8 +58,6 @@ async function checkSpotify() {
     const endpoints = [
       ["Now Playing", "/me/player/currently-playing"],
       ["recent tracks", "/me/player/recently-played?limit=1"],
-      ["top artists", "/me/top/artists?time_range=short_term&limit=1"],
-      ["top tracks", "/me/top/tracks?time_range=short_term&limit=1"],
     ];
     const results = await Promise.all(endpoints.map(async ([name, path]) => {
       const response = await fetch(`https://api.spotify.com/v1${path}`, {
@@ -62,7 +67,12 @@ async function checkSpotify() {
       if (response.ok) {
         console.log(`Spotify ${name}: OK (HTTP ${response.status})`);
       } else {
-        console.error(`Spotify ${name}: failed (HTTP ${response.status}). Check Premium, app access, and scopes.`);
+        const help = response.status >= 500
+          ? "Spotify or an upstream gateway is temporarily unavailable."
+          : response.status === 429
+            ? "Spotify rate-limited the request. Try again later."
+            : "Check Premium, app access, and scopes.";
+        console.error(`Spotify ${name}: failed (HTTP ${response.status}). ${help}`);
       }
       return response.ok;
     }));

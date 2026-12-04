@@ -20,7 +20,7 @@ const authorizeUrl = "https://accounts.spotify.com/authorize?" + new URLSearchPa
   client_id: clientId,
   response_type: "code",
   redirect_uri: redirectUri,
-  scope: "user-read-currently-playing user-read-recently-played user-top-read",
+  scope: "user-read-currently-playing user-read-recently-played",
   state,
 });
 

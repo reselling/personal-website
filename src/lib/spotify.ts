@@ -62,10 +62,6 @@ function getAccessToken() {
 }
 
 async function spotifyGet<T>(path: string, revalidate: number): Promise<T | null> {
-  if (!process.env.SPOTIFY_CLIENT_ID || !process.env.SPOTIFY_CLIENT_SECRET || !process.env.SPOTIFY_REFRESH_TOKEN) {
-    return null;
-  }
-
   try {
     const token = await getAccessToken();
     const response = await fetch(`${SPOTIFY_API}${path}`, {
@@ -127,17 +123,4 @@ export async function getSpotifyRecentTracks() {
     const entry = toTrack(track);
     return entry ? [{ ...entry, playedAt: played_at }] : [];
   }).slice(0, 5) ?? null;
-}
-
-export async function getSpotifyTopItems() {
-  const params = "time_range=short_term&limit=50";
-  const [artists, tracks] = await Promise.all([
-    spotifyGet<{ items: SpotifyItem[] }>(`/me/top/artists?${params}`, 300),
-    spotifyGet<{ items: SpotifyTrack[] }>(`/me/top/tracks?${params}`, 300),
-  ]);
-
-  return {
-    topArtists: artists?.items.map(toEntry).filter((item) => item !== null) ?? null,
-    topTracks: tracks?.items.map(toTrack).filter((item) => item !== null) ?? null,
-  };
 }

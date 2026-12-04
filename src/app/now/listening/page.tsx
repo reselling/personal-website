@@ -1,17 +1,18 @@
 import { Metadata } from "next";
 import { RankedListeningSection } from "@/components/now/ranked-listening-section";
-import { getSpotifyTopItems } from "@/lib/spotify";
 import { SpotifyAttribution } from "@/components/now/spotify-attribution";
+import { getListenBrainzMonthlyRankings, getListeningMonth } from "@/lib/listenbrainz";
 
 export const metadata: Metadata = {
   title: "Listening Stats",
-  description: "My top artists and tracks over the last four weeks on Spotify.",
+  description: "My most-played artists and tracks this calendar month.",
 };
 
 export const revalidate = 300;
 
 export default async function ListeningStatsPage() {
-  const { topArtists, topTracks } = await getSpotifyTopItems();
+  const month = getListeningMonth();
+  const rankings = await getListenBrainzMonthlyRankings(month);
 
   return (
     <div className="space-y-10">
@@ -20,14 +21,23 @@ export default async function ListeningStatsPage() {
           ← Back to Now
         </a>
         <h1 className="text-3xl font-bold mt-2">Listening</h1>
-        <div className="mt-1 flex flex-wrap items-center justify-between gap-2">
-          <p className="text-foreground/60">Last 4 weeks</p>
-          <SpotifyAttribution />
-        </div>
+        <p className="mt-1 text-foreground/60">{month.name} overview</p>
       </div>
 
-      <RankedListeningSection title="Top Artists" entries={topArtists} />
-      <RankedListeningSection title="Top Tracks" entries={topTracks} />
+      {rankings ? (
+        <>
+          <RankedListeningSection title="Top Artists" entries={rankings.topArtists} />
+          <RankedListeningSection title="Top Tracks" entries={rankings.topTracks} />
+        </>
+      ) : (
+        <p className="text-sm text-foreground/50">
+          Monthly charts are temporarily unavailable.
+        </p>
+      )}
+
+      <div className="flex justify-end">
+        <SpotifyAttribution />
+      </div>
     </div>
   );
 }

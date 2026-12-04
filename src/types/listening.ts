@@ -4,6 +4,7 @@ export type ListeningEntry = {
   url: string;
   image: string;
   artist?: string;
+  playcount?: number;
 };
 
 export type ListeningTrack = ListeningEntry & {
