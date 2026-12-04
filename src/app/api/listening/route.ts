@@ -9,7 +9,7 @@ export async function GET() {
 
   return Response.json({ current, recent } satisfies ListeningSnapshot, {
     headers: {
-      "Cache-Control": "public, max-age=0, s-maxage=10",
+      "Cache-Control": "public, max-age=0, s-maxage=5",
     },
   });
 }

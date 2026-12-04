@@ -117,7 +117,7 @@ export async function getSpotifyNowPlaying() {
 export async function getSpotifyRecentTracks() {
   const data = await spotifyGet<{
     items: { track: SpotifyTrack; played_at: string }[];
-  }>("/me/player/recently-played?limit=10", 30);
+  }>("/me/player/recently-played?limit=10", 10);
 
   return data?.items.flatMap(({ track, played_at }) => {
     const entry = toTrack(track);

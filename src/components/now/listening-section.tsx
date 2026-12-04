@@ -19,8 +19,10 @@ export function ListeningSection({ initialTracks }: { initialTracks: ListeningTr
 
       try {
         const response = await fetch("/api/listening", {
+          cache: "no-store",
           signal: AbortSignal.any([controller.signal, AbortSignal.timeout(12000)]),
         });
+        if (controller.signal.aborted) return;
         if (!response.ok) {
           setCurrent(null);
           return;
@@ -32,17 +34,32 @@ export function ListeningSection({ initialTracks }: { initialTracks: ListeningTr
       } catch {
         if (!controller.signal.aborted) setCurrent(null);
       } finally {
+        if (request === controller) request = undefined;
+      }
+    }
+
+    function handleVisibilityChange() {
+      if (document.hidden) {
+        request?.abort();
         request = undefined;
+      } else {
+        void updateListening();
       }
     }
 
     void updateListening();
     const timer = window.setInterval(updateListening, 15000);
-    document.addEventListener("visibilitychange", updateListening);
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+    window.addEventListener("focus", updateListening);
+    window.addEventListener("pageshow", updateListening);
+    window.addEventListener("online", updateListening);
     return () => {
       request?.abort();
       window.clearInterval(timer);
-      document.removeEventListener("visibilitychange", updateListening);
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
+      window.removeEventListener("focus", updateListening);
+      window.removeEventListener("pageshow", updateListening);
+      window.removeEventListener("online", updateListening);
     };
   }, []);
 
