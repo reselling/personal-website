@@ -65,7 +65,7 @@ export async function getCurrentlyWatching(): Promise<TraktWatchingItemWithPoste
 
   try {
     const res = await fetch(
-      `${TRAKT_BASE_URL}/users/${username}/watching`,
+      `${TRAKT_BASE_URL}/users/${encodeURIComponent(username)}/watching`,
       {
         headers: {
           "Content-Type": "application/json",
@@ -73,8 +73,8 @@ export async function getCurrentlyWatching(): Promise<TraktWatchingItemWithPoste
           "trakt-api-key": clientId,
           "User-Agent": TRAKT_USER_AGENT,
         },
-        next: { revalidate: 60 },
-        signal: AbortSignal.timeout(10000),
+        cache: "no-store",
+        signal: AbortSignal.timeout(5000),
       }
     );
 
@@ -85,6 +85,10 @@ export async function getCurrentlyWatching(): Promise<TraktWatchingItemWithPoste
     }
 
     const item: TraktWatchingItem = await res.json();
+    const expiresAt = Date.parse(item?.expires_at);
+    if (!Number.isFinite(expiresAt) || expiresAt <= Date.now()) return null;
+    if (item.type !== "movie" && item.type !== "episode") return null;
+
     let posterUrl: string | null = null;
 
     if (item.type === "movie" && item.movie?.ids.tmdb) {
@@ -93,7 +97,7 @@ export async function getCurrentlyWatching(): Promise<TraktWatchingItemWithPoste
       posterUrl = await getShowPoster(item.show.ids.tmdb);
     }
 
-    return { ...item, posterUrl };
+    return expiresAt > Date.now() ? { ...item, posterUrl } : null;
   } catch {
     console.error("Trakt watching request failed or timed out.");
     return null;
