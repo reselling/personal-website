@@ -7,16 +7,6 @@ if (existsSync(".env.local")) loadEnvFile(".env.local");
 const env = process.env;
 const checks = [
   {
-    name: "Last.fm",
-    required: ["LASTFM_API_KEY", "LASTFM_USERNAME"],
-    url: () => "https://ws.audioscrobbler.com/2.0/?" + new URLSearchParams({
-      method: "user.getrecenttracks", user: env.LASTFM_USERNAME,
-      api_key: env.LASTFM_API_KEY, format: "json", limit: "1",
-    }),
-    validate: data => !data.error && Array.isArray(data.recenttracks?.track),
-    help: "Check LASTFM_API_KEY, LASTFM_USERNAME, and Last.fm listening privacy.",
-  },
-  {
     name: "Trakt",
     required: ["TRAKT_CLIENT_ID", "TRAKT_USERNAME"],
     url: () => `https://api.trakt.tv/users/${encodeURIComponent(env.TRAKT_USERNAME)}/history?limit=1`,
@@ -37,7 +27,53 @@ const checks = [
   },
 ];
 
-let failed = false;
+async function checkSpotify() {
+  const { SPOTIFY_CLIENT_ID, SPOTIFY_CLIENT_SECRET, SPOTIFY_REFRESH_TOKEN } = env;
+  if (!SPOTIFY_CLIENT_ID || !SPOTIFY_CLIENT_SECRET || !SPOTIFY_REFRESH_TOKEN) {
+    console.error("Spotify: set SPOTIFY_CLIENT_ID, SPOTIFY_CLIENT_SECRET, and SPOTIFY_REFRESH_TOKEN.");
+    return false;
+  }
+
+  try {
+    const auth = Buffer.from(`${SPOTIFY_CLIENT_ID}:${SPOTIFY_CLIENT_SECRET}`).toString("base64");
+    const token = await fetch("https://accounts.spotify.com/api/token", {
+      method: "POST",
+      headers: { Authorization: `Basic ${auth}`, "Content-Type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams({ grant_type: "refresh_token", refresh_token: SPOTIFY_REFRESH_TOKEN }),
+      signal: AbortSignal.timeout(10000),
+    });
+    if (!token.ok) {
+      console.error(`Spotify: authorization failed (HTTP ${token.status}). Check credentials or reauthorize.`);
+      return false;
+    }
+
+    const { access_token: accessToken } = await token.json();
+    const endpoints = [
+      ["Now Playing", "/me/player/currently-playing"],
+      ["recent tracks", "/me/player/recently-played?limit=1"],
+      ["top artists", "/me/top/artists?time_range=short_term&limit=1"],
+      ["top tracks", "/me/top/tracks?time_range=short_term&limit=1"],
+    ];
+    const results = await Promise.all(endpoints.map(async ([name, path]) => {
+      const response = await fetch(`https://api.spotify.com/v1${path}`, {
+        headers: { Authorization: `Bearer ${accessToken}` },
+        signal: AbortSignal.timeout(10000),
+      });
+      if (response.ok) {
+        console.log(`Spotify ${name}: OK (HTTP ${response.status})`);
+      } else {
+        console.error(`Spotify ${name}: failed (HTTP ${response.status}). Check Premium, app access, and scopes.`);
+      }
+      return response.ok;
+    }));
+    return results.every(Boolean);
+  } catch {
+    console.error("Spotify: connection failed or timed out. Check connectivity and retry.");
+    return false;
+  }
+}
+
+let failed = !(await checkSpotify());
 for (const check of checks) {
   const missing = check.required.filter(key => !env[key]?.trim());
   if (missing.length) {

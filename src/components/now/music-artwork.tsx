@@ -18,5 +18,5 @@ export function MusicArtwork({ src, alt, sizes }: { src: string; alt: string; si
     );
   }
 
-  return <Image src={src} alt={alt} fill className="object-cover" sizes={sizes} onError={() => setFailedSrc(src)} />;
+  return <Image src={src} alt={alt} fill className="object-contain" sizes={sizes} onError={() => setFailedSrc(src)} />;
 }

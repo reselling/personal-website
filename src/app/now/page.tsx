@@ -1,5 +1,5 @@
 import { Metadata } from "next";
-import { getRecentTracks } from "@/lib/lastfm";
+import { getSpotifyRecentTracks } from "@/lib/spotify";
 import { getRecentlyWatched, getCurrentlyWatching } from "@/lib/trakt";
 import { getCurrentlyReading } from "@/lib/hardcover";
 import { ListeningSection } from "@/components/now/listening-section";
@@ -15,7 +15,7 @@ export const revalidate = 60;
 
 export default async function NowPage() {
   const [tracks, watched, reading, watching] = await Promise.all([
-    getRecentTracks(5),
+    getSpotifyRecentTracks(),
     getRecentlyWatched(5),
     getCurrentlyReading(),
     getCurrentlyWatching(),
@@ -31,7 +31,7 @@ export default async function NowPage() {
         </p>
       </div>
 
-      <ListeningSection tracks={tracks} />
+      <ListeningSection initialTracks={tracks} />
       <WatchingSection items={watched} currentlyWatching={watching} />
       <ReadingSection books={reading} />
     </div>

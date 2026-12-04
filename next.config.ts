@@ -13,8 +13,9 @@ if (analyticsToken && process.env.NEXT_PUBLIC_POSTHOG_HOST && ![
 const nextConfig: NextConfig = {
   images: {
     remotePatterns: [
-      { protocol: "https", hostname: "lastfm.freetls.fastly.net" },
-      { protocol: "https", hostname: "lastfm-img.freetls.fastly.net" },
+      { protocol: "https", hostname: "i.scdn.co" },
+      { protocol: "https", hostname: "image-cdn-ak.spotifycdn.com" },
+      { protocol: "https", hostname: "image-cdn-fa.spotifycdn.com" },
       { protocol: "https", hostname: "image.tmdb.org" },
       { protocol: "https", hostname: "assets.hardcover.app" },
       { protocol: "https", hostname: "storage.googleapis.com" },

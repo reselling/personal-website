@@ -2,7 +2,7 @@
 
 import { useId, useState } from "react";
 import { MusicArtwork } from "@/components/now/music-artwork";
-import type { AggregatedArtist, AggregatedTrack } from "@/types/lastfm";
+import type { ListeningEntry } from "@/types/listening";
 
 const PAGE_SIZE = 10;
 
@@ -31,12 +31,12 @@ export function RankedListeningSection({
   entries,
 }: {
   title: "Top Artists" | "Top Tracks";
-  entries: (AggregatedArtist | AggregatedTrack)[];
+  entries: ListeningEntry[] | null;
 }) {
   const headingId = useId();
   const listId = useId();
   const [page, setPage] = useState(0);
-  const pageCount = Math.ceil(entries.length / PAGE_SIZE);
+  const pageCount = Math.ceil((entries?.length ?? 0) / PAGE_SIZE);
   const currentPage = Math.min(page, Math.max(0, pageCount - 1));
   const start = currentPage * PAGE_SIZE;
 
@@ -74,10 +74,12 @@ export function RankedListeningSection({
         )}
       </div>
 
-      {entries.length > 0 ? (
+      {entries === null ? (
+        <p className="text-sm text-foreground/50">Spotify rankings are temporarily unavailable.</p>
+      ) : entries.length > 0 ? (
         <ol id={listId} start={start + 1} role="list" className="space-y-2">
           {entries.slice(start, start + PAGE_SIZE).map((entry, i) => (
-            <li key={start + i}>
+            <li key={entry.id}>
               <a
                 href={entry.url}
                 target="_blank"
@@ -87,26 +89,23 @@ export function RankedListeningSection({
                 <span className="text-sm text-foreground/40 w-6 shrink-0 text-right font-sans tabular-nums">
                   {start + i + 1}
                 </span>
-                <div aria-hidden="true" className="relative h-10 w-10 flex-shrink-0 rounded overflow-hidden bg-foreground/5">
+                <div aria-hidden="true" className="relative h-10 w-10 shrink-0 rounded overflow-hidden bg-foreground/5 sm:rounded-lg">
                   <MusicArtwork src={entry.image} alt="" sizes="40px" />
                 </div>
                 <div className="flex-1 min-w-0">
-                  <p className="text-sm font-medium truncate group-hover:underline">
+                  <p className="text-sm font-medium truncate group-hover:underline" title={entry.name}>
                     {entry.name}
                   </p>
-                  {"artist" in entry && (
-                    <p className="text-xs text-foreground/50 truncate">{entry.artist}</p>
+                  {entry.artist && (
+                    <p className="text-xs text-foreground/50 truncate" title={entry.artist}>{entry.artist}</p>
                   )}
                 </div>
-                <span className="text-xs text-foreground/40 flex-shrink-0">
-                  {entry.playcount} plays
-                </span>
               </a>
             </li>
           ))}
         </ol>
       ) : (
-        <p className="text-sm text-foreground/50">No listening activity this month yet.</p>
+        <p className="text-sm text-foreground/50">No rankings for this period yet.</p>
       )}
     </section>
   );
